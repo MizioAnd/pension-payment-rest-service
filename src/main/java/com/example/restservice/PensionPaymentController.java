@@ -20,6 +20,11 @@ public class PensionPaymentController {
     
     private static final String template = "Hello, %s!";
     private final AtomicLong counter = new AtomicLong();
+    private final PensionPaymentService paymentService;
+
+    public PensionPaymentController(PensionPaymentService paymentService) {
+        this.paymentService = paymentService;
+    }
 
     @PostMapping("/pensionpayment")
     public ResponseEntity<PensionPaymentResponse> PensionPayment(@Valid @RequestBody PensionPaymentRequest pensionPaymentRequest){
@@ -36,8 +41,8 @@ public class PensionPaymentController {
             transactionId = pensionPaymentRequest.transactionId();
         }
 
-        var result = new PensionPaymentResponse(pensionPaymentRequest.accountIdSource(), pensionPaymentRequest.accountIdTarget(), pensionPaymentRequest.amount(), transactionId);
-        var location = ServletUriComponentsBuilder.fromCurrentRequest().path("/{Id}").buildAndExpand(pensionPaymentRequest.transactionId()).toUri();
+        var result = paymentService.save(new PensionPaymentResponse(pensionPaymentRequest.accountIdSource(), pensionPaymentRequest.accountIdTarget(), pensionPaymentRequest.amount(), transactionId));
+        var location = ServletUriComponentsBuilder.fromCurrentRequest().path("/{Id}").buildAndExpand(transactionId).toUri();
         return ResponseEntity.created(location).body(result);
     }
 }
